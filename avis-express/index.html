@@ -46,7 +46,7 @@ small{display:block;margin:18px auto;color:#715c4b;font-size:14px}
 <div class="stars" role="group" aria-label="Votre note sur 5"></div>
 <div class="scale"><span>Très déçu</span><span>Très satisfait</span></div>
 <div id="result" aria-live="polite"></div>
-<a id="google" target="_blank" rel="noopener noreferrer" style="color:#694327;display:block;margin-top:20px;font-weight:bold">Donner mon avis sur Google</a>
+<a id="google" hidden target="_blank" rel="noopener noreferrer" style="color:#694327;margin-top:20px;font-weight:bold">Donner mon avis sur Google</a>
 <button hidden class="back">Recommencer le test</button>
 </section>
 </article>
@@ -69,6 +69,7 @@ function paint(n){
   [...stars.children].forEach((b,i)=>b.classList.toggle('gold',i<n));
 }
 function choose(n){
+  google.hidden=n<4;
   updateLink();
   score=n;
   paint(n);
