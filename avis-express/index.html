@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Avis express · Baristas · Démo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f2e9;color:#38271e;font:16px/1.5 Arial,sans-serif;text-align:center}
+header{background:#38271e;color:#fff4df;padding:10px;font-size:14px}
+main{width:min(94%,480px);margin:clamp(20px,6vh,60px) auto}
+img{width:150px;display:block;margin:0 auto 20px}
+article{background:#fffdfa;box-shadow:0 12px 44px #59371810;border:1px solid #e6dbcb;border-radius:24px;overflow:hidden}
+.photo{height:clamp(95px,19vh,165px);background:url('../avis-test/assets/img/img scroll 1.jpeg') center 48%/cover}
+section{padding:24px clamp(14px,5vw,32px) 32px}
+select,button,textarea{font:inherit;color:inherit;cursor:pointer}
+select{max-width:100%;border:0;background:#f5ecdf;border-radius:20px;padding:8px 14px;font-size:15px}
+h1{font:normal clamp(29px,7vw,38px)/1.14 Georgia,serif;letter-spacing:-1px;margin:22px 0 18px}
+em{color:#945b2e}
+p{color:#69574b;margin:12px 0 20px}
+button{border:0;background:none;padding:0}
+.stars{display:flex;justify-content:center;gap:3px}
+.stars button{width:19%;max-width:62px;min-height:48px;display:grid;place-items:center}
+svg{width:88%;fill:#fff5dd;stroke:#ae702d;stroke-width:1.35;stroke-linejoin:round}
+.gold svg{fill:#efa82e;stroke:#bd741a}
+.scale{display:flex;justify-content:space-between;font-size:14px;color:#766352;max-width:322px;margin:5px auto 0}
+textarea{display:block;width:100%;border:1px solid #bdac97;border-radius:12px;padding:12px;margin:12px 0 16px;resize:vertical;cursor:text}
+.cta{width:100%;background:#442b1f;color:white;border-radius:30px;padding:14px 10px;font-weight:bold}
+.back{margin-top:18px;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+small{display:block;margin:18px auto;color:#715c4b;font-size:14px}
+:focus-visible{outline:3px solid #905729;outline-offset:3px}
+</style>
+<header>Version de test · Aucun avis ne sera envoyé</header>
+<main>
+<img src="../avis-test/assets/img/logo Baristas (2).png" alt="Baristas">
+<article>
+<div class="photo"></div>
+<section>
+<select id="venue" aria-label="Restaurant">
+<option>Morocco Mall</option><option>Parc Mohammedia</option><option>Boulevard Al Qods</option><option>Aeria Mall</option><option>Sela Park Almaz</option><option>Mazeej Mall Laâyoune</option>
+</select>
+<div id="question">
+<h1>Comment s’est passée<br><em>votre visite ?</em></h1>
+</div>
+<div class="stars" role="group" aria-label="Votre note sur 5"></div>
+<div class="scale"><span>Très déçu</span><span>Très satisfait</span></div>
+<div id="result" aria-live="polite"></div>
+<button hidden class="back">Recommencer le test</button>
+</section>
+</article>
+<small>Démo Baristas · Les réponses restent sur cet écran.</small>
+</main>
+<script>
+const stars=document.querySelector('.stars'), result=document.querySelector('#result'),
+question=document.querySelector('#question'), back=document.querySelector('.back'),
+venue=document.querySelector('#venue'), scale=document.querySelector('.scale');
+const place=new URLSearchParams(location.search).get('lieu');
+if([...venue.options].some(o=>o.value===place)) venue.value=place;
+let score=0;
+function paint(n){
+  [...stars.children].forEach((b,i)=>b.classList.toggle('gold',i<n));
+}
+function choose(n){
+  score=n;
+  paint(n);
+  [...stars.children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1===n));
+  question.hidden=scale.hidden=!!n;
+  back.hidden=!n;
+  result.replaceChildren();
+  if(!n)return;
+  if(n>=4){
+    result.innerHTML='<h1>Merci pour <em>votre visite !</em></h1><p>Nous sommes ravis que vous ayez passé un bon moment chez Baristas.</p><button class="cta">Partager mon avis sur Google</button><small>Ouverture simulée pour ce test</small>';
+    result.querySelector('button').onclick=()=>{
+      result.innerHTML='<h1>Redirection <em>simulée</em></h1><p></p>';
+      result.querySelector('p').textContent='Ici, la fiche Google de Baristas – '+venue.value+' s’ouvrirait. Aucun avis n’a été publié.';
+    };
+  }else{
+    result.innerHTML='<h1>Comment pouvons-nous <em>nous améliorer ?</em></h1><form><label for="comment">Votre message à la direction</label><textarea id="comment" required maxlength="2000" rows="4" placeholder="Dites-nous ce qui vous a déçu…"></textarea><button class="cta">Envoyer à la direction</button></form>';
+    const field=result.querySelector('textarea');
+    field.oninput=()=>field.setCustomValidity(field.value.trim()?'':'Merci de préciser votre remarque.');
+    result.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      result.innerHTML='<h1>Merci pour <em>votre retour.</em></h1><p>Votre remarque sera transmise à la direction du restaurant pour examen.</p><small>Simulation terminée · Aucun message envoyé</small>';
+    };
+  }
+}
+for(let n=1;n<=5;n++){
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',n+' sur 5');
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 20.4 11 30 12.4 23 19.2 24.7 29 16 24.4 7.3 29 9 19.2 2 12.4 11.6 11Z"/></svg>';
+  b.onclick=()=>choose(n);
+  b.onmouseenter=()=>paint(n);
+  stars.append(b);
+}
+stars.onmouseleave=()=>paint(score);
+venue.onchange=()=>choose(0);
+back.onclick=()=>{choose(0);stars.firstChild.focus()};
+</script>
+</html>
