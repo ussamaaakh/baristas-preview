@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Avis express · Baristas · Démo</title>
 <style>
 *{box-sizing:border-box}
@@ -31,7 +31,7 @@ textarea{display:block;width:100%;border:1px solid #bdac97;border-radius:12px;pa
 small{display:block;margin:18px auto;color:#715c4b;font-size:14px}
 :focus-visible{outline:3px solid #905729;outline-offset:3px}
 </style>
-<header>Version de test · Aucun avis ne sera envoyé</header>
+<header>Version de test · Envoi réel des réclamations</header>
 <main>
 <img src="../avis-test/assets/img/logo Baristas (2).png" alt="Baristas">
 <article>
@@ -46,10 +46,11 @@ small{display:block;margin:18px auto;color:#715c4b;font-size:14px}
 <div class="stars" role="group" aria-label="Votre note sur 5"></div>
 <div class="scale"><span>Très déçu</span><span>Très satisfait</span></div>
 <div id="result" aria-live="polite"></div>
+<a id="google" target="_blank" rel="noopener noreferrer" style="color:#694327;display:block;margin-top:20px;font-weight:bold">Donner mon avis sur Google</a>
 <button hidden class="back">Recommencer le test</button>
 </section>
 </article>
-<small>Démo Baristas · Les réponses restent sur cet écran.</small>
+<small>Démo Baristas · La publication sur Google reste facultative.</small>
 </main>
 <script>
 const stars=document.querySelector('.stars'), result=document.querySelector('#result'),
@@ -57,11 +58,18 @@ question=document.querySelector('#question'), back=document.querySelector('.back
 venue=document.querySelector('#venue'), scale=document.querySelector('.scale');
 const place=new URLSearchParams(location.search).get('lieu');
 if([...venue.options].some(o=>o.value===place)) venue.value=place;
+const google=document.querySelector('#google');
+const ids=['ChIJy7owW6LUpw0RD9rVrsb_XCs','ChIJhVmZOQC3pw0RphwPW1TBswI','ChIJNQeYEZEzpg0RtMdbPCZrBqI','ChIJb8SKpkPTpw0RAxl2EMCgAr8','ChIJ58dunEEtpg0RTSjGPeOevdE','ChIJB62TTwBzNwwRJpQ4vfunPDc'];
+function updateLink(){
+  google.href='https://search.google.com/local/writereview?placeid='+ids[venue.selectedIndex];
+}
+updateLink();
 let score=0;
 function paint(n){
   [...stars.children].forEach((b,i)=>b.classList.toggle('gold',i<n));
 }
 function choose(n){
+  updateLink();
   score=n;
   paint(n);
   [...stars.children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1===n));
@@ -70,20 +78,29 @@ function choose(n){
   result.replaceChildren();
   if(!n)return;
   if(n>=4){
-    result.innerHTML='<h1>Merci pour <em>votre visite !</em></h1><p>Nous sommes ravis que vous ayez passé un bon moment chez Baristas.</p><button class="cta">Partager mon avis sur Google</button><small>Ouverture simulée pour ce test</small>';
-    result.querySelector('button').onclick=()=>{
-      result.innerHTML='<h1>Redirection <em>simulée</em></h1><p></p>';
-      result.querySelector('p').textContent='Ici, la fiche Google de Baristas – '+venue.value+' s’ouvrirait. Aucun avis n’a été publié.';
-    };
-  }else{
-    result.innerHTML='<h1>Comment pouvons-nous <em>nous améliorer ?</em></h1><form><label for="comment">Votre message à la direction</label><textarea id="comment" required maxlength="2000" rows="4" placeholder="Dites-nous ce qui vous a déçu…"></textarea><button class="cta">Envoyer à la direction</button></form>';
-    const field=result.querySelector('textarea');
-    field.oninput=()=>field.setCustomValidity(field.value.trim()?'':'Merci de préciser votre remarque.');
-    result.querySelector('form').onsubmit=e=>{
-      e.preventDefault();
-      result.innerHTML='<h1>Merci pour <em>votre retour.</em></h1><p>Votre remarque sera transmise à la direction du restaurant pour examen.</p><small>Simulation terminée · Aucun message envoyé</small>';
-    };
+    result.innerHTML='<h1>Merci pour <em>votre visite !</em></h1><p>Nous sommes ravis que vous ayez passé un bon moment chez Baristas.</p>';
+    return;
   }
+  result.innerHTML=`
+    <h1>Comment pouvons-nous <em>nous améliorer ?</em></h1>
+    <form method="post" action="https://formsubmit.co/hibatallahserrah@gmail.com">
+      <input type="hidden" name="_cc" value="oussama.khafou1@gmail.com">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_subject" value="[TEST] Réclamation Baristas">
+      <input type="hidden" name="_next" value="https://ussamaaakh.github.io/baristas-preview/avis-express/merci.html">
+      <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
+      <input type="hidden" name="Restaurant">
+      <input type="hidden" name="Note">
+      <label for="comment">Votre message à la direction</label>
+      <textarea id="comment" name="Reclamation" required maxlength="2000" rows="4" placeholder="Dites-nous ce qui vous a déçu…"></textarea>
+      <button class="cta">Envoyer à la direction</button>
+    </form>`;
+  const form=result.querySelector('form');
+  form.elements.Restaurant.value=venue.value;
+  form.elements.Note.value=n+'/5';
+  form.elements._subject.value+=' – '+venue.value+' – '+n+'/5';
+  const field=form.querySelector('textarea');
+  field.oninput=()=>field.setCustomValidity(field.value.trim()?'':'Merci de préciser votre remarque.');
 }
 for(let n=1;n<=5;n++){
   const b=document.createElement('button');
